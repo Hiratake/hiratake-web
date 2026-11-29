@@ -6,7 +6,6 @@
   "packageRules": [
     { "enabled": false, "matchDepTypes": ["resolutions"] },
     {
-      "description": "APM の Nuxt UI は v4 ブランチをロックファイルメンテナンスで追従する",
       "matchManagers": ["apm"],
       "matchPackageNames": ["nuxt/ui"],
       "matchUpdateTypes": ["major", "minor", "patch"],
