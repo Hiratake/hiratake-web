@@ -15,6 +15,12 @@ export default defineNuxtConfig({
     families: [
       { name: 'Lexend', weights: [400, 900] },
       { name: 'Noto Sans JP', weights: [400, 700], global: true },
+      {
+        name: 'Noto Sans Symbols',
+        weights: [700],
+        subsets: ['symbols'],
+        global: true,
+      },
       { name: 'Source Code Pro', weights: [400, 700] },
     ],
   },

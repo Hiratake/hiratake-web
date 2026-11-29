@@ -10,7 +10,7 @@ const props = withDefaults(defineProps<DiaryPostProps>(), { title: '日記' })
 <template>
   <div
     class="relative flex size-full items-center justify-center"
-    style="font-family: 'Noto Sans JP', sans-serif"
+    style="font-family: 'Noto Sans JP', 'Noto Sans Symbols', sans-serif"
   >
     <div class="absolute size-full bg-white" />
 
