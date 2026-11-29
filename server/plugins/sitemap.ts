@@ -13,7 +13,9 @@ export default defineNitroPlugin((nitroApp) => {
     const siteOrigin = new URL(site.url).origin
 
     for (const url of urls) {
-      if (!url.images) continue
+      if (!url.images) {
+        continue
+      }
 
       url.images = url.images.filter((image) => {
         const imageUrl = URL.parse(image.loc, site.url)
