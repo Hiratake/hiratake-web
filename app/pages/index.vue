@@ -26,7 +26,7 @@ useSchemaOrg([
   <UPage v-if="data" :ui="{ root: 'max-w-(--ui-container)' }">
     <UPageBody :ui="{ base: 'gap-16 md:gap-20' }">
       <HomeHero
-        :title="data.hero.title || site.name"
+        :title="data.hero.title || site.name || data.title"
         :subtitle="data.hero.subtitle"
         :image="data.hero.image"
       />
