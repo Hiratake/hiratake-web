@@ -33,6 +33,9 @@ content/
 └── index.yaml      # トップページのコンテンツ
 public/
 server/             # サーバープログラム
+└── __tests__/      # サイトの出力や HTTP 応答を確認する E2E テスト
+    └── fixtures/   # テストが参照する固定データ
+        └── *.png   # OG 画像のタイトル部分を比較するための基準画像
 shared/             # アプリケーションとサーバーで共有するコード
 └── utils/          # 共通のユーティリティ関数
 ```
@@ -45,8 +48,6 @@ shared/             # アプリケーションとサーバーで共有するコ�
 pn build            # アプリケーションをビルドする
 pn dev              # 開発用のサーバーを起動する
 pn generate         # 静的な HTML ファイルとして書き出す
-pn preview          # プレビューを起動する
-pn postinstall      # `nuxt prepare` を実行する
 pn lint             # `pn lint:script` と `pn lint:text` を実行する
 pn lint:fix         # `pn lint:script:fix` と `pn lint:text:fix` を実行する
 pn lint:script      # ESLint でコードをチェックする
@@ -55,6 +56,9 @@ pn lint:text        # textlint で Markdown ファイルをチェックする
 pn lint:text:fix    # textlint で Markdown ファイルを修正する
 pn typecheck        # TypeScript の型をチェックする
 pn format           # Prettier でコードを整形する
+pn test             # 全てのテストを実行する
+pn preview          # プレビューを起動する
+pn postinstall      # `nuxt prepare` を実行する
 ```
 
 ## General Rules

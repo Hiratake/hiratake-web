@@ -1,9 +1,11 @@
 import { Buffer } from 'node:buffer'
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { fetch, setup } from '@nuxt/test-utils/e2e'
 import { XMLParser } from 'fast-xml-parser'
 import { SyntaxValidator } from 'fast-xml-validator'
 import { Window } from 'happy-dom'
+import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
 import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
@@ -93,6 +95,21 @@ const getMetaContent = async (html: string, selector: string) => {
   }
 }
 
+/** 代表記事の HTML から OG 画像を取得して PNG として読み込む */
+const fetchArticleOgImage = async () => {
+  const page = await fetch(articlePath, { redirect: 'error' })
+  expect(page.status).toBe(200)
+  const imageUrl = await getMetaContent(
+    await page.text(),
+    'meta[property="og:image"]',
+  )
+  expect.assert(imageUrl, '記事に og:image が含まれる')
+  const image = await fetch(toRequestPath(imageUrl), { redirect: 'error' })
+  expect(image.status).toBe(200)
+  expect(image.headers.get('content-type')).toMatch(/^image\/png\b/i)
+  return PNG.sync.read(Buffer.from(await image.arrayBuffer()))
+}
+
 await setup({
   rootDir: fileURLToPath(new URL('../../', import.meta.url)),
   setupTimeout: 420_000,
@@ -141,20 +158,37 @@ describe('公開用の生成結果', () => {
 
   test('記事の og:image から生成された PNG 画像が取得できる', async () => {
     // 実行
-    const page = await fetch(articlePath, { redirect: 'error' })
-    expect(page.status).toBe(200)
-    const imageUrl = await getMetaContent(
-      await page.text(),
-      'meta[property="og:image"]',
-    )
-    expect.assert(imageUrl, '記事に og:image が含まれる')
-    const image = await fetch(toRequestPath(imageUrl), { redirect: 'error' })
+    const png = await fetchArticleOgImage()
     // 検証
-    expect(image.status).toBe(200)
-    expect(image.headers.get('content-type')).toMatch(/^image\/png\b/i)
-    const png = PNG.sync.read(Buffer.from(await image.arrayBuffer()))
     expect(png.width).toBeGreaterThan(0)
     expect(png.height).toBeGreaterThan(0)
+  })
+
+  test('OG 画像のタイトルにローマ数字を含む文字列が基準画像どおり描画される', async () => {
+    // 準備
+    const baseline = PNG.sync.read(
+      await readFile(
+        new URL('./fixtures/og-title-20260320.png', import.meta.url),
+      ),
+    )
+    const { width, height } = baseline
+    // 元画像のタイトル周辺だけを切り出す。サイズは基準画像に合わせる。
+    const titleRegion = new PNG({ width, height })
+    // 実行
+    const png = await fetchArticleOgImage()
+    PNG.bitblt(png, titleRegion, 240, 160, width, height, 0, 0)
+    const changedPixels = pixelmatch(
+      baseline.data,
+      titleRegion.data,
+      null,
+      width,
+      height,
+    )
+    // 検証
+    expect(
+      changedPixels,
+      'タイトル領域で基準画像と異なるピクセル数',
+    ).toBeLessThanOrEqual(50)
   })
 
   test('RSS フィードに公開記事が新しい順で掲載される', async () => {
