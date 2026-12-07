@@ -81,6 +81,18 @@ const fetchXml = async (
   return xmlParser.parse(xml)
 }
 
+/** 生成された HTML から指定したメタタグの値を取得する */
+const getMetaContent = async (html: string, selector: string) => {
+  const window = new Window()
+  try {
+    const template = window.document.createElement('template')
+    template.innerHTML = html
+    return template.content.querySelector(selector)?.getAttribute('content')
+  } finally {
+    await window.happyDOM.close()
+  }
+}
+
 await setup({
   rootDir: fileURLToPath(new URL('../../', import.meta.url)),
   setupTimeout: 420_000,
@@ -128,28 +140,21 @@ describe('公開用の生成結果', () => {
   })
 
   test('記事の og:image から生成された PNG 画像が取得できる', async () => {
-    // 準備
-    const window = new Window()
-    const template = window.document.createElement('template')
-    try {
-      // 実行
-      const page = await fetch(articlePath, { redirect: 'error' })
-      expect(page.status).toBe(200)
-      template.innerHTML = await page.text()
-      const imageUrl = template.content
-        .querySelector('meta[property="og:image"]')
-        ?.getAttribute('content')
-      expect.assert(imageUrl, '記事に og:image が含まれる')
-      const image = await fetch(toRequestPath(imageUrl), { redirect: 'error' })
-      // 検証
-      expect(image.status).toBe(200)
-      expect(image.headers.get('content-type')).toMatch(/^image\/png\b/i)
-      const png = PNG.sync.read(Buffer.from(await image.arrayBuffer()))
-      expect(png.width).toBeGreaterThan(0)
-      expect(png.height).toBeGreaterThan(0)
-    } finally {
-      await window.happyDOM.close()
-    }
+    // 実行
+    const page = await fetch(articlePath, { redirect: 'error' })
+    expect(page.status).toBe(200)
+    const imageUrl = await getMetaContent(
+      await page.text(),
+      'meta[property="og:image"]',
+    )
+    expect.assert(imageUrl, '記事に og:image が含まれる')
+    const image = await fetch(toRequestPath(imageUrl), { redirect: 'error' })
+    // 検証
+    expect(image.status).toBe(200)
+    expect(image.headers.get('content-type')).toMatch(/^image\/png\b/i)
+    const png = PNG.sync.read(Buffer.from(await image.arrayBuffer()))
+    expect(png.width).toBeGreaterThan(0)
+    expect(png.height).toBeGreaterThan(0)
   })
 
   test('RSS フィードに公開記事が新しい順で掲載される', async () => {
@@ -166,5 +171,30 @@ describe('公開用の生成結果', () => {
     const dates = posts.map(({ pubDate }) => Date.parse(pubDate))
     expect(dates.every(Number.isFinite)).toBe(true)
     expect(dates).toEqual(dates.toSorted((first, second) => second - first))
+  })
+})
+
+// ----------------------------------------
+// ブログのルーティング
+// ----------------------------------------
+describe('ブログのルーティング', { timeout: 30_000 }, () => {
+  test('存在しない記事の URL には HTTP 404 が返る', async () => {
+    // 実行
+    const response = await fetch('/blog/19000101/', { redirect: 'error' })
+    // 検証
+    expect(response.status).toBe(404)
+  })
+
+  test('ブログ一覧の 2 ページ目には noindex が付く', async () => {
+    // 実行
+    const response = await fetch('/blog/page/2/', { redirect: 'error' })
+    const robots = await getMetaContent(
+      await response.text(),
+      'meta[name="robots"]',
+    )
+    // 検証
+    expect(response.status).toBe(200)
+    const directives = robots?.split(',').map((directive) => directive.trim())
+    expect(directives).toContain('noindex')
   })
 })
