@@ -30,15 +30,18 @@
     "@nuxt/content": "3.17.0",
     "@nuxt/eslint": "1.17.0",
     "@nuxt/scripts": "1.3.14",
+    "@nuxt/test-utils": "4.4.0",
     "@nuxt/ui": "4.13.1",
     "@nuxtjs/seo": "6.1.0",
     "@takumi-rs/core": "2.22.1",
     "@textlint-rule/textlint-rule-no-unmatched-pair": "2.0.4",
     "@types/node": "26.6.10",
+    "@vue/test-utils": "2.6.0",
     "@vueuse/nuxt": "15.1.0",
     "better-sqlite3": "12.11.1",
     "eslint": "10.15.0",
     "feed": "6.0.0",
+    "happy-dom": "21.0.4",
     "lefthook": "2.2.3",
     "nuxt": "4.7.0",
     "nuxtseo-devtools-host": "1.0.3",
@@ -52,6 +55,7 @@
     "textlint-rule-preset-ja-spacing": "3.1.0",
     "typescript": "6.0.3",
     "ufo": "1.6.4",
+    "vitest": "5.1.2",
     "vue-tsc": "3.3.14",
     "zod": "4.6.7"
   },
@@ -59,8 +63,6 @@
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
-    "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
     "lint": "pnpm lint:script && pnpm lint:text",
     "lint:fix": "pnpm lint:script:fix && pnpm lint:text:fix",
     "lint:script": "eslint .",
@@ -68,6 +70,9 @@
     "lint:text": "textlint \"**/*.md\"",
     "lint:text:fix": "textlint \"**/*.md\" --fix",
     "typecheck": "nuxt typecheck",
-    "format": "prettier \"**/!(*.md)\" -wu"
+    "format": "prettier \"**/!(*.md)\" -wu",
+    "test": "vitest run",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
   }
 }
