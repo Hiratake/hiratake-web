@@ -236,7 +236,7 @@ describe('公開用の生成結果', () => {
     const maxChangedPixels = 50
     // 実行
     const png = await fetchArticleOgImage()
-    PNG.bitblt(png, titleRegion, 240, 160, width, height, 0, 0)
+    PNG.bitblt(png, titleRegion, 280, 160, width, height, 0, 0)
     const changedPixels = pixelmatch(
       baseline.data,
       titleRegion.data,
