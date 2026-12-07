@@ -86,6 +86,7 @@ pn format           # Prettier でコードを整形する
 |:--|:--|
 | `.agents/docs/blog-content.md` | `content/` ディレクトリ内に配置された、ウェブサイトのコンテンツの執筆・レビューを行う際に参照する |
 | `.agents/docs/coding.md` | TypeScript / Vue.js のコードを記述・レビューする際に参照する（コーディング規約） |
+| `.agents/docs/testing.md` | テストを追加・変更するときに参照する（テストコードの規約） |
 
 ## Agent Skills
 

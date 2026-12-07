@@ -38,6 +38,7 @@ export default defineNuxtConfig({
       scan: true,
     },
   },
+  ignore: ['**/__tests__/**'],
   linkChecker: { enabled: false },
   modules: [
     '@nuxt/ui',
