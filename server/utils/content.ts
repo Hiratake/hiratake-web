@@ -1,7 +1,5 @@
 import type { MinimarkNode } from '@nuxt/content'
-import type { H3Event } from 'h3'
 import { withoutTrailingSlash } from 'ufo'
-import { getSiteConfig } from '#site-config/server/composables'
 
 /**
  * HTML 本文に安全に埋め込める文字列へ変換する
@@ -17,18 +15,15 @@ const escapeHtml = (value: string): string =>
     .replace(/'/g, '&#39;')
 
 /**
- * Markdown の本文テキストを生成する
- * @param event イベント
+ * Markdown のノードを RSS 本文用の HTML に変換する
  * @param children Markdown ノードの配列
- * @returns Markdown の本文テキスト
+ * @param options 画像の配信 URL を組み立てるための設定
+ * @returns RSS 本文用の HTML
  */
 export const generateContentFromMinimalNode = (
-  event: H3Event,
   children: MinimarkNode[],
+  options: { siteUrl: string; cloudflareImageHash: string },
 ): string => {
-  const site = getSiteConfig(event)
-  const config = useRuntimeConfig(event)
-
   /** 本文のテキスト */
   let content = ''
 
@@ -52,7 +47,7 @@ export const generateContentFromMinimalNode = (
           // 画像
           const imageId = (props?.src as string) || ''
           const src = imageId
-            ? `${withoutTrailingSlash(site.url)}/cdn-cgi/imagedelivery/${config.public.cloudflareImageHash}/${encodeURIComponent(imageId)}/w=1536`
+            ? `${withoutTrailingSlash(options.siteUrl)}/cdn-cgi/imagedelivery/${options.cloudflareImageHash}/${encodeURIComponent(imageId)}/w=1536`
             : ''
           const alt = (props?.alt as string) || ''
           content += `<${tag} src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" />`
@@ -95,7 +90,7 @@ export const generateContentFromMinimalNode = (
         }
 
         if (rest) {
-          content += `${startTag}${generateContentFromMinimalNode(event, rest)}${endTag}`
+          content += `${startTag}${generateContentFromMinimalNode(rest, options)}${endTag}`
         }
       }
     }
