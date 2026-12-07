@@ -6,6 +6,11 @@ import { getSiteConfig } from '#site-config/server/composables'
 export default defineEventHandler(async (event) => {
   /** ウェブサイトの情報 */
   const site = getSiteConfig(event)
+  /** RSS 本文の画像 URL に使用する設定 */
+  const contentOptions = {
+    siteUrl: site.url,
+    cloudflareImageHash: useRuntimeConfig(event).public.cloudflareImageHash,
+  }
   /** ブログ一覧ページの情報 */
   const blogIndexContent = await queryCollection(event, 'diary').first()
 
@@ -37,14 +42,18 @@ export default defineEventHandler(async (event) => {
     .filter((post) => post.path && post.title)
     .forEach((post) => {
       /** 投稿のURL */
-      const url = `${site.url}/blog/${withTrailingSlash((post.path || '').replace('/blog', '').split('/').join(''))}`
+      const url = useTrailingSlash(blogPathToUrl(post.path || ''))
+      const link = new URL(url, site.url).toString()
 
       feed.addItem({
         title: post.title || '',
-        id: url,
-        link: url,
-        description: post.description.replace(/\r?\n/g, ''),
-        content: generateContentFromMinimalNode(event, post.body.value),
+        id: link,
+        link,
+        description: post.description?.replace(/\r?\n/g, '') || '',
+        content: generateContentFromMinimalNode(
+          post.body.value,
+          contentOptions,
+        ),
         date: new Date(post.created || ''),
       })
     })
