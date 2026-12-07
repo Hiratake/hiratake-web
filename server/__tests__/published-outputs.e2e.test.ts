@@ -1,3 +1,4 @@
+import type { DocumentFragment } from 'happy-dom'
 import { Buffer } from 'node:buffer'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -15,6 +16,8 @@ const siteOrigin = new URL(process.env.CF_PAGES_URL || 'https://hiratake.dev')
   .origin
 /** クラウド配信画像を含む代表記事の公開パス */
 const articlePath = '/blog/20260320/'
+/** RSS フィードに掲載する記事数 */
+const rssPostCount = 10
 /** サイトマップの画像 URL 補正を確かめる画像 ID */
 const articleImageIds = [
   '3cccddce-8076-475e-3a38-bfd81cd63500',
@@ -51,12 +54,13 @@ const rssItemSchema = z.object({
   title: z.string().trim().min(1),
   link: z.url(),
   pubDate: z.string(),
+  'content:encoded': z.string().optional(),
 })
 /** RSS 2.0 のフィード */
 const rssSchema = z.object({
   rss: z.object({
     '@_version': z.literal('2.0'),
-    channel: z.object({ item: rssItemSchema.array().min(1).max(10) }),
+    channel: z.object({ item: rssItemSchema.array().length(rssPostCount) }),
   }),
 })
 
@@ -83,17 +87,69 @@ const fetchXml = async (
   return xmlParser.parse(xml)
 }
 
-/** 生成された HTML から指定したメタタグの値を取得する */
-const getMetaContent = async (html: string, selector: string) => {
+/** 生成された HTML を解析して必要な情報を取り出す */
+const readHtml = async <T>(
+  html: string,
+  read: (document: DocumentFragment) => T,
+) => {
   const window = new Window()
   try {
     const template = window.document.createElement('template')
     template.innerHTML = html
-    return template.content.querySelector(selector)?.getAttribute('content')
+    return read(template.content)
   } finally {
     await window.happyDOM.close()
   }
 }
+
+/** 生成された HTML から指定したメタタグの値を取得する */
+const getMetaContent = (html: string, selector: string) =>
+  readHtml(html, (document) =>
+    document.querySelector(selector)?.getAttribute('content'),
+  )
+
+/** テストサーバーからページの HTML を取得する */
+const fetchHtml = async (path: string) => {
+  const response = await fetch(path, { redirect: 'error' })
+  expect(response.status, path).toBe(200)
+  return response.text()
+}
+
+/** ブログ一覧の投稿カードから記事 URL を表示順に取得する */
+const fetchBlogPostUrls = async (path: string) =>
+  readHtml(await fetchHtml(path), (document) =>
+    Array.from(document.querySelectorAll('main article a[href]'), (anchor) => {
+      const href = anchor.getAttribute('href') ?? ''
+      expect(href, path).toMatch(/^\/blog\/\d{8}\/$/)
+      return new URL(href, siteOrigin).href
+    }),
+  )
+
+/** RSS フィードから記事項目を取得する */
+const fetchRssPosts = async () => {
+  const { rss } = rssSchema.parse(
+    await fetchXml('/feed.xml', /^application\/rss\+xml\b/i),
+  )
+  return rss.channel.item
+}
+
+/** 記事ページの本文に RSS へ配信できる内容があるかを確認する */
+const hasPublishableArticleBody = async (path: string) =>
+  readHtml(await fetchHtml(path), (document) => {
+    const body = document.querySelector(
+      'main article > [data-slot="center"] > div:not([data-slot])',
+    )
+    expect.assert(body, `${path} の記事本文の領域が見つかる`)
+
+    if (body.querySelector('img[src], hr')) return true
+
+    return Array.from(
+      body.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre'),
+    ).some((element) => {
+      const text = element.textContent.trim()
+      return text !== '' && text !== 'コンテンツがありません。'
+    })
+  })
 
 /** 代表記事の HTML から OG 画像を取得して PNG として読み込む */
 const fetchArticleOgImage = async () => {
@@ -191,20 +247,38 @@ describe('公開用の生成結果', () => {
     ).toBeLessThanOrEqual(50)
   })
 
-  test('RSS フィードに公開記事が新しい順で掲載される', async () => {
+  test('RSS フィードにブログ一覧の先頭 10 件が掲載順どおりに並ぶ', async () => {
     // 実行
-    const { rss } = rssSchema.parse(
-      await fetchXml('/feed.xml', /^application\/rss\+xml\b/i),
-    )
-    const posts = rss.channel.item
+    const [posts, blogPostUrls] = await Promise.all([
+      fetchRssPosts(),
+      fetchBlogPostUrls('/blog/'),
+    ])
     // 検証
-    for (const { link } of posts) {
-      expect(toRequestPath(link)).toMatch(/^\/blog\/\d{8}\/$/)
-    }
-    expect(new Set(posts.map(({ link }) => link)).size).toBe(posts.length)
+    const links = posts.map(({ link }) => link)
+    expect(links).toEqual(blogPostUrls.slice(0, rssPostCount))
+    expect(new Set(links).size).toBe(rssPostCount)
     const dates = posts.map(({ pubDate }) => Date.parse(pubDate))
     expect(dates.every(Number.isFinite)).toBe(true)
     expect(dates).toEqual(dates.toSorted((first, second) => second - first))
+  })
+
+  test('配信対象の本文がある記事は RSS フィードに本文が含まれる', async () => {
+    // 実行
+    const posts = await fetchRssPosts()
+    const articles = await Promise.all(
+      posts.map(async (post) => {
+        const path = toRequestPath(post.link)
+        return { post, path, hasBody: await hasPublishableArticleBody(path) }
+      }),
+    )
+    // 検証
+    for (const { post, path, hasBody } of articles) {
+      if (!hasBody) continue
+      expect(
+        post['content:encoded']?.trim(),
+        `${path} の RSS 本文`,
+      ).toBeTruthy()
+    }
   })
 })
 
