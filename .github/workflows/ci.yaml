@@ -76,4 +76,4 @@ jobs:
           runtime: node@${{ matrix.node }}
           cache: true
       - name: Run tests
-        run: pnpm test --passWithNoTests
+        run: pnpm test
