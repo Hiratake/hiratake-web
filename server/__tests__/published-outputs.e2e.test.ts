@@ -1,7 +1,8 @@
 import type { DocumentFragment } from 'happy-dom'
 import { Buffer } from 'node:buffer'
-import { readdir, readFile } from 'node:fs/promises'
-import { sep } from 'node:path'
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fetch, setup } from '@nuxt/test-utils/e2e'
 import { XMLParser } from 'fast-xml-parser'
@@ -231,21 +232,30 @@ describe('公開用の生成結果', () => {
     const { width, height } = baseline
     // 元画像のタイトル周辺だけを切り出す。サイズは基準画像に合わせる。
     const titleRegion = new PNG({ width, height })
+    const diff = new PNG({ width, height })
+    const maxChangedPixels = 50
     // 実行
     const png = await fetchArticleOgImage()
     PNG.bitblt(png, titleRegion, 240, 160, width, height, 0, 0)
     const changedPixels = pixelmatch(
       baseline.data,
       titleRegion.data,
-      null,
+      diff.data,
       width,
       height,
     )
     // 検証
-    expect(
-      changedPixels,
-      'タイトル領域で基準画像と異なるピクセル数',
-    ).toBeLessThanOrEqual(50)
+    let message = 'タイトル領域で基準画像と異なるピクセル数'
+    if (changedPixels > maxChangedPixels) {
+      const directory =
+        process.env.OG_IMAGE_DIFF_DIR ||
+        (await mkdtemp(join(tmpdir(), 'hiratake-og-diff-')))
+      await mkdir(directory, { recursive: true })
+      const diffPath = join(directory, 'og-title-20260320-diff.png')
+      await writeFile(diffPath, PNG.sync.write(diff))
+      message += `（${changedPixels} ピクセル、差分 PNG は ${diffPath}）`
+    }
+    expect(changedPixels, message).toBeLessThanOrEqual(maxChangedPixels)
   })
 
   test('RSS フィードにブログ一覧の先頭 10 件が掲載順どおりに並ぶ', async () => {
