@@ -1,6 +1,7 @@
 import type { DocumentFragment } from 'happy-dom'
 import { Buffer } from 'node:buffer'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
+import { sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fetch, setup } from '@nuxt/test-utils/e2e'
 import { XMLParser } from 'fast-xml-parser'
@@ -293,16 +294,49 @@ describe('ブログのルーティング', { timeout: 30_000 }, () => {
     expect(response.status).toBe(404)
   })
 
-  test('ブログ一覧の 2 ページ目には noindex が付く', async () => {
+  test('ブログ一覧の 1 ページ目と 2 ページ目に記事が日付順で掲載される', async () => {
+    // 準備
+    const pageSize = 20
+    const articleFilePattern = /^(\d{4})\/(\d{2})\/(\d{2})\.md$/
+    const files = await readdir(
+      new URL('../../content/blog/', import.meta.url),
+      {
+        recursive: true,
+      },
+    )
+    const expectedUrls = files
+      .map((file) => file.split(sep).join('/'))
+      .filter((file) => articleFilePattern.test(file))
+      .sort()
+      .reverse()
+      .slice(0, pageSize * 2)
+      .map(
+        (file) =>
+          siteOrigin + file.replace(articleFilePattern, '/blog/$1$2$3/'),
+      )
     // 実行
-    const response = await fetch('/blog/page/2/', { redirect: 'error' })
-    const robots = await getMetaContent(
-      await response.text(),
-      'meta[name="robots"]',
+    const [firstPage, secondPage] = await Promise.all([
+      fetchBlogPostUrls('/blog/'),
+      fetchBlogPostUrls('/blog/page/2/'),
+    ])
+    // 検証
+    expect(expectedUrls).toHaveLength(pageSize * 2)
+    expect(firstPage, '/blog/').toEqual(expectedUrls.slice(0, pageSize))
+    expect(secondPage, '/blog/page/2/').toEqual(expectedUrls.slice(pageSize))
+  })
+
+  test('ブログ一覧は 2 ページ目に noindex が付く', async () => {
+    // 実行
+    const robots = await Promise.all(
+      ['/blog/', '/blog/page/2/'].map(async (path) =>
+        getMetaContent(await fetchHtml(path), 'meta[name="robots"]'),
+      ),
     )
     // 検証
-    expect(response.status).toBe(200)
-    const directives = robots?.split(',').map((directive) => directive.trim())
-    expect(directives).toContain('noindex')
+    const [firstPage, secondPage] = robots.map((content) =>
+      (content ?? '').split(',').map((directive) => directive.trim()),
+    )
+    expect(firstPage, '/blog/').not.toContain('noindex')
+    expect(secondPage, '/blog/page/2/').toContain('noindex')
   })
 })
