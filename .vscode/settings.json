@@ -14,6 +14,7 @@
     ".codex": true,
     ".editorconfig": true,
     ".github": true,
+    ".nuxtrc": true,
     ".textlintignore": true,
     ".textlintrc.cjs": true,
     ".prettierignore": true,
@@ -30,7 +31,8 @@
     "pnpm-lock.yaml": true,
     "pnpm-workspace.yaml": true,
     "prettier.config.ts": true,
-    "tsconfig.json": true
+    "tsconfig.json": true,
+    "vitest.config.ts": true
   },
   "files.insertFinalNewline": true,
   "git.branchProtection": ["main"],
