@@ -21,6 +21,8 @@ Vitest と `@nuxt/test-utils` を用いたテストの種類、ファイルの�
 - テストファイルは、テスト対象と同じ階層にある `__tests__/` に配置します。リポジトリのルートに `test/` などのディレクトリは作成しません。
 - ファイル名は、対象ファイルの拡張子をテストの種類に応じた接尾辞に置き換えます（例：`app/utils/index.ts` → `app/utils/__tests__/index.test.ts`、`app/components/Blog/PostList.vue` → `app/components/Blog/__tests__/PostList.nuxt.test.ts`）。
 - `__tests__/` 内のファイルは、`nuxt.config.ts` の `ignore` により Nuxt の読み込み対象から除外されます。
+- テストが参照する固定データは、対応する `__tests__/fixtures/` に配置し、テストコードと一緒にバージョン管理します。
+- 画像比較の基準画像は、意図した描画変更があるときに、新しい出力を目視で確認してから差し替えます。
 
 ## Test Structure
 
