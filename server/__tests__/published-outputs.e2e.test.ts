@@ -12,10 +12,8 @@ import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
 import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
+import { PRODUCTION_SITE_URL } from '../../shared/site'
 
-/** ビルドに使用するサイトのオリジン */
-const siteOrigin = new URL(process.env.CF_PAGES_URL || 'https://hiratake.dev')
-  .origin
 /** クラウド配信画像を含む代表記事の公開パス */
 const articlePath = '/blog/20260320/'
 /** RSS フィードに掲載する記事数 */
@@ -69,7 +67,7 @@ const rssSchema = z.object({
 /** 公開 URL を検証し、テストサーバーで使用するリクエストパスを返す */
 const toRequestPath = (location: string) => {
   const url = new URL(location)
-  expect(url.origin).toBe(siteOrigin)
+  expect(url.origin).toBe(PRODUCTION_SITE_URL)
   return url.pathname + url.search
 }
 
@@ -123,7 +121,7 @@ const fetchBlogPostUrls = async (path: string) =>
     Array.from(document.querySelectorAll('main article a[href]'), (anchor) => {
       const href = anchor.getAttribute('href') ?? ''
       expect(href, path).toMatch(/^\/blog\/\d{8}\/$/)
-      return new URL(href, siteOrigin).href
+      return new URL(href, PRODUCTION_SITE_URL).href
     }),
   )
 
@@ -196,8 +194,10 @@ describe('公開用の生成結果', () => {
           )
     const entries = urlSets.flatMap(({ urlset }) => urlset.url)
     // 検証
-    expect(entries.map(({ loc }) => loc)).toContain(`${siteOrigin}/`)
-    const article = entries.find(({ loc }) => loc === siteOrigin + articlePath)
+    expect(entries.map(({ loc }) => loc)).toContain(`${PRODUCTION_SITE_URL}/`)
+    const article = entries.find(
+      ({ loc }) => loc === `${PRODUCTION_SITE_URL}${articlePath}`,
+    )
     expect.assert(article, `${articlePath} がサイトマップに掲載される`)
     const imageUrls = article['image:image'].map(
       (image) => new URL(image['image:loc']),
@@ -322,7 +322,8 @@ describe('ブログのルーティング', { timeout: 30_000 }, () => {
       .slice(0, pageSize * 2)
       .map(
         (file) =>
-          siteOrigin + file.replace(articleFilePattern, '/blog/$1$2$3/'),
+          PRODUCTION_SITE_URL +
+          file.replace(articleFilePattern, '/blog/$1$2$3/'),
       )
     // 実行
     const [firstPage, secondPage] = await Promise.all([
