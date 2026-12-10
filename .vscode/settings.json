@@ -14,6 +14,7 @@
     ".codex": true,
     ".editorconfig": true,
     ".github": true,
+    ".node-version": true,
     ".nuxtrc": true,
     ".textlintignore": true,
     ".textlintrc.cjs": true,
