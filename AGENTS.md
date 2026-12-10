@@ -7,7 +7,7 @@
 
 ## Project Overview
 
-[Hiratake Web](https://hiratake.dev/) は、[Nuxt](https://nuxt.com/) を用いて制作された個人ウェブサイトです。[Cloudflare Pages](https://www.cloudflare.com/ja-jp/developer-platform/products/pages/) にデプロイされています。
+[Hiratake Web](https://hiratake.dev/) は、[Nuxt](https://nuxt.com/) を用いて制作された個人ウェブサイトです。[Cloudflare Workers](https://www.cloudflare.com/ja-jp/developer-platform/products/workers/) にデプロイされています。
 
 ## Project Structure
 
