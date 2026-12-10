@@ -1,3 +1,5 @@
+import { PRODUCTION_SITE_URL } from '../shared/site'
+
 // https://nuxt.com/docs/directory-structure/app/app-config
 export default defineAppConfig({
   // Nuxt UI
@@ -90,7 +92,7 @@ export default defineAppConfig({
           color: 'neutral',
           variant: 'outline',
           class:
-            'bg-transparent text-slate-600 ring-0 before:bg-slate-600 after:text-slate-600 hover:bg-transparent hover:text-white focus-visible:text-white focus-visible:outline-0 active:bg-transparent active:text-white dark:text-white dark:after:border-white',
+            'bg-transparent text-slate-600 ring-0 before:bg-slate-600 after:border-slate-600 hover:bg-transparent hover:text-white focus-visible:text-white focus-visible:outline-0 active:bg-transparent active:text-white dark:text-white dark:after:border-white',
         },
         {
           color: 'neutral',
@@ -128,7 +130,7 @@ export default defineAppConfig({
     themeColor: '#a83d3d',
     owner: {
       name: 'ひらたけ',
-      url: 'https://hiratake.dev/',
+      url: `${PRODUCTION_SITE_URL}/`,
       icon: '/authors/hiratake-24x24.webp',
     },
     socials: {
@@ -164,7 +166,7 @@ export default defineAppConfig({
       },
       rss: {
         name: 'Hiratake Web Diary RSS Feed',
-        url: 'https://hiratake.dev/feed.xml',
+        url: `${PRODUCTION_SITE_URL}/feed.xml`,
       },
     },
     itemPerPage: 20,

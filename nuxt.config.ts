@@ -1,3 +1,5 @@
+import { PRODUCTION_SITE_URL } from './shared/site'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
@@ -15,6 +17,12 @@ export default defineNuxtConfig({
     families: [
       { name: 'Lexend', weights: [400, 900] },
       { name: 'Noto Sans JP', weights: [400, 700], global: true },
+      {
+        name: 'Noto Sans Symbols',
+        weights: [700],
+        subsets: ['symbols'],
+        global: true,
+      },
       { name: 'Source Code Pro', weights: [400, 700] },
     ],
   },
@@ -32,12 +40,8 @@ export default defineNuxtConfig({
       scan: true,
     },
   },
+  ignore: ['**/__tests__/**'],
   linkChecker: { enabled: false },
-  llms: {
-    domain: process.env.CF_PAGES_URL || 'https://hiratake.dev',
-    title: 'Hiratake Web',
-    description: 'ひらたけの個人ウェブサイトです。',
-  },
   modules: [
     '@nuxt/ui',
     '@nuxtjs/seo',
@@ -45,7 +49,6 @@ export default defineNuxtConfig({
     '@nuxt/content',
     '@nuxt/scripts',
     '@vueuse/nuxt',
-    'nuxt-llms',
   ],
   nitro: { prerender: { concurrency: 1, crawlLinks: true } },
   ogImage: { zeroRuntime: true, security: { renderTimeout: 45000 } },
@@ -70,13 +73,19 @@ export default defineNuxtConfig({
   },
   seo: { minify: { build: false } },
   site: {
-    url: process.env.CF_PAGES_URL || 'https://hiratake.dev',
+    url: PRODUCTION_SITE_URL,
     name: 'Hiratake Web',
     description: 'ひらたけの個人ウェブサイトです。',
     defaultLocale: 'ja',
     trailingSlash: true,
   },
-  sitemap: { zeroRuntime: true },
+  sitemap: { minify: true, zeroRuntime: true },
+  skewProtection: {
+    storage: {
+      driver: 'fs-lite',
+      base: 'node_modules/.cache/nuxt/skew-protection',
+    },
+  },
   ui: { prose: true },
   $production: {
     scripts: {
