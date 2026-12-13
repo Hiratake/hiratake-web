@@ -44,7 +44,7 @@ shared/             # アプリケーションとサーバーで共有するコ�
 
 コマンドを実行するには Node.js および pnpm が動作する環境が必要です。各ツールの使用するバージョンは `mise.toml` に記載されています。
 
-```
+```bash
 pn build            # アプリケーションをビルドする
 pn dev              # 開発用のサーバーを起動する
 pn generate         # 静的な HTML ファイルとして書き出す
@@ -86,7 +86,7 @@ pn postinstall      # `nuxt prepare` を実行する
 
 タスクに基づいて、以下を読み込みます。全てのファイルを一度に読み込むのではなく、関連するものだけを読み込むようにしてください。
 
-| File | Description |
+| ファイル名 | 対象 |
 |:--|:--|
 | `.agents/docs/blog-content.md` | `content/` ディレクトリ内に配置された、ウェブサイトのコンテンツの執筆・レビューを行う際に参照する |
 | `.agents/docs/coding.md` | TypeScript / Vue.js のコードを記述・レビューする際に参照する（コーディング規約） |
