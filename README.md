@@ -28,7 +28,7 @@ pn install
 
 その他のツールを使用している場合は、`.env` ファイルを設置するなどして各環境変数を設定してください。
 
-## 🛠 Develop
+## 🛠️ Develop
 
 開発用サーバを起動します。
 
@@ -36,9 +36,9 @@ pn install
 pn dev
 ```
 
-## 🏗 Build
+## 🏗️ Build
 
-ウェブサイトをビルドします。
+アプリケーションをビルドします。
 
 ```bash
 pn build
@@ -54,6 +54,14 @@ pn generate
 
 ```bash
 pn preview
+```
+
+## 🧪 Test
+
+アプリケーションのテストを実行します。
+
+```bash
+pn test
 ```
 
 ## 🌟 Contributing

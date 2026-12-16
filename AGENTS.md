@@ -7,7 +7,7 @@
 
 ## Project Overview
 
-[Hiratake Web](https://hiratake.dev/) は、[Nuxt](https://nuxt.com/) を用いて制作された個人ウェブサイトです。[Cloudflare Pages](https://www.cloudflare.com/ja-jp/developer-platform/products/pages/) にデプロイされています。
+[Hiratake Web](https://hiratake.dev/) は、[Nuxt](https://nuxt.com/) を用いて制作された個人ウェブサイトです。[Cloudflare Workers](https://www.cloudflare.com/ja-jp/developer-platform/products/workers/) にデプロイされています。
 
 ## Project Structure
 
@@ -33,6 +33,9 @@ content/
 └── index.yaml      # トップページのコンテンツ
 public/
 server/             # サーバープログラム
+└── __tests__/      # サイトの出力や HTTP 応答を確認する E2E テスト
+    └── fixtures/   # テストが参照する固定データ
+        └── *.png   # OG 画像のタイトル部分を比較するための基準画像
 shared/             # アプリケーションとサーバーで共有するコード
 └── utils/          # 共通のユーティリティ関数
 ```
@@ -41,12 +44,10 @@ shared/             # アプリケーションとサーバーで共有するコ�
 
 コマンドを実行するには Node.js および pnpm が動作する環境が必要です。各ツールの使用するバージョンは `mise.toml` に記載されています。
 
-```
+```bash
 pn build            # アプリケーションをビルドする
 pn dev              # 開発用のサーバーを起動する
 pn generate         # 静的な HTML ファイルとして書き出す
-pn preview          # プレビューを起動する
-pn postinstall      # `nuxt prepare` を実行する
 pn lint             # `pn lint:script` と `pn lint:text` を実行する
 pn lint:fix         # `pn lint:script:fix` と `pn lint:text:fix` を実行する
 pn lint:script      # ESLint でコードをチェックする
@@ -55,6 +56,9 @@ pn lint:text        # textlint で Markdown ファイルをチェックする
 pn lint:text:fix    # textlint で Markdown ファイルを修正する
 pn typecheck        # TypeScript の型をチェックする
 pn format           # Prettier でコードを整形する
+pn test             # 全てのテストを実行する
+pn preview          # プレビューを起動する
+pn postinstall      # `nuxt prepare` を実行する
 ```
 
 ## General Rules
@@ -82,10 +86,11 @@ pn format           # Prettier でコードを整形する
 
 タスクに基づいて、以下を読み込みます。全てのファイルを一度に読み込むのではなく、関連するものだけを読み込むようにしてください。
 
-| File | Description |
+| ファイル名 | 対象 |
 |:--|:--|
 | `.agents/docs/blog-content.md` | `content/` ディレクトリ内に配置された、ウェブサイトのコンテンツの執筆・レビューを行う際に参照する |
 | `.agents/docs/coding.md` | TypeScript / Vue.js のコードを記述・レビューする際に参照する（コーディング規約） |
+| `.agents/docs/testing.md` | テストを追加・変更するときに参照する（テストコードの規約） |
 
 ## Agent Skills
 
