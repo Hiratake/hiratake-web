@@ -40,6 +40,7 @@
     "@vue/test-utils": "2.6.0",
     "@vueuse/nuxt": "15.1.0",
     "better-sqlite3": "12.11.1",
+    "cf": "1.1.0",
     "eslint": "10.17.0",
     "fast-xml-parser": "5.12.1",
     "fast-xml-validator": "1.4.4",
