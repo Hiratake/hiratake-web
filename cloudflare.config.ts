@@ -5,6 +5,9 @@ export default defineConfig({
   worker: {
     name: 'web',
     compatibilityDate: '2026-06-30',
-    assets: { notFoundHandling: '404-page' },
+    assets: {
+      htmlHandling: 'auto-trailing-slash',
+      notFoundHandling: '404-page',
+    },
   },
 })
