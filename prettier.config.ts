@@ -5,6 +5,7 @@ const Configuration: Config = {
   semi: false,
   singleQuote: true,
   plugins: ['prettier-plugin-tailwindcss'],
+  overrides: [{ files: '**/*.jsonc', options: { trailingComma: 'none' } }],
 }
 
 export default Configuration
