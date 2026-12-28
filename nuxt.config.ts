@@ -1,3 +1,5 @@
+import { PRODUCTION_SITE_URL } from './shared/site'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
@@ -71,7 +73,7 @@ export default defineNuxtConfig({
   },
   seo: { minify: { build: false } },
   site: {
-    url: process.env.CF_PAGES_URL || 'https://hiratake.dev',
+    url: PRODUCTION_SITE_URL,
     name: 'Hiratake Web',
     description: 'ひらたけの個人ウェブサイトです。',
     defaultLocale: 'ja',

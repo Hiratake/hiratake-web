@@ -11,6 +11,8 @@ permissions:
     build: true
   vue-demi:
     build: true
+  workerd:
+    build: true
 
 saveExact: true
 
