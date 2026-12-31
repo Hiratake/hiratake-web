@@ -1,0 +1,4 @@
+.agents/skills/**
+.output/**
+apm_modules/**
+dist/**

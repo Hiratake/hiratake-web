@@ -3,7 +3,15 @@
   "extends": ["github>nuxt/renovate-config-nuxt"],
   "lockFileMaintenance": { "enabled": true, "minimumReleaseAge": null },
   "minimumReleaseAge": "5 days",
-  "packageRules": [{ "enabled": false, "matchDepTypes": ["resolutions"] }],
+  "packageRules": [
+    { "enabled": false, "matchDepTypes": ["resolutions"] },
+    {
+      "matchManagers": ["apm"],
+      "matchPackageNames": ["nuxt/ui"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "enabled": false
+    }
+  ],
   "postUpdateOptions": ["pnpmDedupe"],
   "timezone": "Asia/Tokyo"
 }

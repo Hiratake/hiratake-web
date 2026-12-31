@@ -1,2 +1,5 @@
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
+
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
